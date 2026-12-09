@@ -103,11 +103,12 @@ def test_tolerance_override(solver_opts):
     # backend, since an exact match can hold by chance (MKL's BLAS, which the
     # QDLDL and indirect modules also use on Linux, can round a later solve
     # differently from an earlier identical one). The LP's dual solution is
-    # not unique: the direct solvers follow the same path every time, so y is
-    # compared there, and it is what catches a not-applied alpha (y then ends
-    # 0.1 away); with the indirect solver a rounding difference can end the
-    # solve at another optimal y (1e-3 apart on CI), so there only x and s
-    # are compared and y is checked through the dual residual.
+    # not unique. With the direct solvers a rounding difference moves y by
+    # about 1e-9, so y is compared there, and it is what catches a
+    # not-applied alpha (y then ends 0.1 away); with the indirect solver it
+    # can end the solve at another optimal y (up to 4e-3 apart on CI), so
+    # there only x and s are compared and y is checked through the dual
+    # residual.
     assert sol["info"]["status_val"] == ref["info"]["status_val"] == scs.SOLVED
     indirect = solver_opts["linear_solver"] == scs.LinearSolver.CPU_INDIRECT
     for key in ("x", "s") if indirect else ("x", "y", "s"):
