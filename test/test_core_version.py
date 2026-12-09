@@ -2,10 +2,11 @@
 
 scs.__version__ is the version of the SCS C library compiled into the
 extension, from the scs_source submodule. Each scs release pins scs_source at
-the SCS release of the same version, so the two agree. A .postN release keeps
-the core of its base version, so the comparison is on the release numbers
-only. Any commit that moves scs_source to a core with a new version must set
-the package version to match in the same commit.
+an SCS commit of the same version (the SCS release tag, since 3.2.6), so the
+two agree. A .postN release has the core version of its base release (the core
+commit may move, as at 3.2.4.post2), so the comparison is on the release
+numbers only. Any commit that moves scs_source to a core with a new version
+must set the package version to match in the same commit.
 
 A build that compiles the extension against another SCS checkout, such as a
 packaging recipe whose separately pinned core was not moved at a version bump,
