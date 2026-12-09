@@ -30,7 +30,11 @@ _INACCURATE = (scs.SOLVED_INACCURATE, scs.INFEASIBLE_INACCURATE,
 
 
 def _random_lp(seed=0, n=100, m=300, z=30):
-    """A feasible, bounded LP with a known primal-dual solution."""
+    """A feasible, bounded LP with a known primal-dual solution.
+
+    The primal solution is unique. The dual is not: about z + (m - z) / 2
+    duals are nonzero against n equations, so the optimal y form a face.
+    """
     rng = np.random.default_rng(seed)
     A = sp.random(m, n, density=0.1, random_state=rng, format="csc")
     A = A + sp.eye(m, n, format="csc")  # no empty columns
@@ -98,11 +102,19 @@ def test_tolerance_override(solver_opts):
     # with them, up to rounding: results are compared to a tolerance on every
     # backend, since an exact match can hold by chance (MKL's BLAS, which the
     # QDLDL and indirect modules also use on Linux, can round a later solve
-    # differently from an earlier identical one).
+    # differently from an earlier identical one). The LP's dual solution is
+    # not unique. With the direct solvers a rounding difference moves y by
+    # about 1e-9, so y is compared there, and it is what catches a
+    # not-applied alpha (y then ends 0.1 away); with the indirect solver it
+    # can end the solve at another optimal y (up to 4e-3 apart on CI), so
+    # there only x and s are compared and y is checked through the dual
+    # residual.
     assert sol["info"]["status_val"] == ref["info"]["status_val"] == scs.SOLVED
-    for key in ("x", "y", "s"):
+    indirect = solver_opts["linear_solver"] == scs.LinearSolver.CPU_INDIRECT
+    for key in ("x", "s") if indirect else ("x", "y", "s"):
         np.testing.assert_allclose(sol[key], ref[key], atol=1e-5)
     assert sol["info"]["res_pri"] < 1e-5
+    assert sol["info"]["res_dual"] < 1e-5
 
     solver.update(max_iters=3)
     sol = solver.solve(warm_start=False)
