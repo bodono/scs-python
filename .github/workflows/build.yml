@@ -458,7 +458,7 @@ jobs:
       - name: Build wheels
         id: cibw
         continue-on-error: true
-        uses: pypa/cibuildwheel@v4.3.5
+        uses: pypa/cibuildwheel@v4.4.0
         env:
           # Explicitly set the architecture based on the matrix
           CIBW_ARCHS_LINUX: ${{ matrix.arch }}
@@ -470,7 +470,7 @@ jobs:
 
       - name: Build wheels (retry)
         if: steps.cibw.outcome == 'failure'
-        uses: pypa/cibuildwheel@v4.3.5
+        uses: pypa/cibuildwheel@v4.4.0
         env:
           CIBW_ARCHS_LINUX: ${{ matrix.arch }}
 
