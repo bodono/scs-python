@@ -243,7 +243,11 @@ scs_core_sources = files(
 
 common_linsys_sources = files(
   'scs_source/linsys/scs_matrix.c',
-  'scs_source/linsys/csparse.c'
+  'scs_source/linsys/csparse.c',
+  # eigCG deflation, shared by the CPU and GPU indirect solvers since
+  # cvxgrp/scs#558; SCS's CMakeLists.txt and Makefile build it into every
+  # library too.
+  'scs_source/linsys/eigcg.c'
 )
 
 spectral_cone_sources = []
