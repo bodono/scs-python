@@ -2329,14 +2329,22 @@ def test_mixed_ep_and_power_cone():
 
 
 # ===========================================================================
-# 59. Deterministic: two independent SCS objects give identical solutions
+# 59. Two independent SCS objects give the same solution
 # ===========================================================================
 
 
 def test_two_instances_same_problem_identical_result():
     """
     Two freshly constructed SCS objects on identical data must produce
-    bit-for-bit identical solutions (the solver is deterministic).
+    the same solution: no state carries over from one object to another.
+
+    The comparison is at 1e-7, not bit for bit. On Linux, SCS's BLAS calls
+    (dot products, norms, Anderson acceleration) and, under the AUTO
+    solver, Pardiso can go to MKL, which can round the same solve
+    differently in two objects (x differed by 3e-12 on CI). Rounding moves
+    this solution (entries of order 1) by about 1e-10; state carried over
+    from one object to another would change the iterates and move it by
+    far more.
     """
     import sys
     sys.path.insert(0, "test")
@@ -2351,7 +2359,8 @@ def test_two_instances_same_problem_identical_result():
     sol2 = scs.SCS(data, K, verbose=False).solve()
 
     assert sol1["info"]["status"] == sol2["info"]["status"]
-    np.testing.assert_array_equal(sol1["x"], sol2["x"])
+    for key in ("x", "y", "s"):
+        np.testing.assert_allclose(sol1[key], sol2[key], rtol=1e-7, atol=1e-7)
 
 
 # ===========================================================================
